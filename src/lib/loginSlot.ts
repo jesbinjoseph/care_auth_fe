@@ -130,6 +130,34 @@ async function start(slot: HTMLElement, provider: SsoProvider) {
   }
 }
 
+/**
+ * care_fe's login layout gives its content column a minimum height but lets
+ * it shrink as a flex item of <main>. When the card grows past that, the
+ * column overflows onto the footer instead of letting <main> scroll, and the
+ * footer link ends up over the buttons below the form. While the buttons are
+ * on the page, keep that column from shrinking. While the content fits this
+ * changes nothing; the previous inline value is put back when they leave.
+ */
+let grownColumn: { element: HTMLElement; previous: string } | null = null;
+
+function keepColumnFromShrinking(form: HTMLElement) {
+  let column: HTMLElement | null = form;
+  while (column && column.parentElement?.tagName !== "MAIN") {
+    column = column.parentElement;
+  }
+  if (grownColumn?.element === column) return;
+  releaseColumn();
+  if (!column) return;
+  grownColumn = { element: column, previous: column.style.flexShrink };
+  column.style.flexShrink = "0";
+}
+
+function releaseColumn() {
+  if (!grownColumn) return;
+  grownColumn.element.style.flexShrink = grownColumn.previous;
+  grownColumn = null;
+}
+
 let started = false;
 
 /**
@@ -150,8 +178,10 @@ export function mountLoginButtons() {
     const form = staffForm();
     if (!form) {
       slot.remove();
+      releaseColumn();
       return;
     }
+    if (providers.length) keepColumnFromShrinking(form);
     const next = form.nextElementSibling;
     const anchor = next?.matches(PASSKEY_SLOT) ? next : form;
     if (anchor.nextElementSibling !== slot) {
@@ -174,6 +204,7 @@ export function mountLoginButtons() {
     .then((list) => {
       providers = list;
       render(slot);
+      place();
     })
     .catch(() => {
       // No buttons: the login page stays stock.

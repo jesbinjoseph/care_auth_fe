@@ -173,6 +173,79 @@ test("the login page stays stock when the provider list fails", async ({
   await expect(page.locator("[data-testid=sso-login]")).toHaveCount(0);
 });
 
+const VIEWPORTS = [
+  { width: 1280, height: 720 },
+  { width: 1280, height: 768 },
+  { width: 1366, height: 768 },
+  { width: 1280, height: 800 },
+  { width: 1440, height: 900 },
+  { width: 390, height: 844 },
+];
+
+test("buttons stay clickable and nothing overlaps at common sizes", async ({
+  page,
+}) => {
+  for (const viewport of VIEWPORTS) {
+    await test.step(`${viewport.width}x${viewport.height}`, async () => {
+      await page.setViewportSize(viewport);
+      await page.goto("/login");
+      await expect(ssoButton(page)).toBeVisible();
+      await expect(page.locator("#app-loading")).toHaveCount(0);
+      await ssoButton(page).scrollIntoViewIfNeeded();
+      // What a click at the button's centre would actually hit.
+      const hit = await ssoButton(page).evaluate((button) => {
+        const r = button.getBoundingClientRect();
+        const top = document.elementFromPoint(
+          r.x + r.width / 2,
+          r.y + r.height / 2,
+        );
+        return !!top && (top === button || button.contains(top));
+      });
+      expect(hit, "the SSO button receives the click").toBe(true);
+
+      // Host controls don't overlap each other either (care_fe's footer and
+      // the language picker were the ones that collided).
+      const overlaps = await page.evaluate(() => {
+        const boxes = Array.from(
+          document.querySelectorAll<HTMLElement>(
+            "main button, main a, main input, main [role=combobox]",
+          ),
+        )
+          .filter((el) => el.getClientRects().length)
+          .map((el) => ({
+            name: (el.textContent || el.id || el.tagName).trim().slice(0, 30),
+            r: el.getBoundingClientRect(),
+          }));
+        const hits: string[] = [];
+        for (const [i, a] of boxes.entries()) {
+          for (const b of boxes.slice(i + 1)) {
+            if (a.r.width === 0 || b.r.width === 0) continue;
+            const x =
+              Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
+            const y =
+              Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+            const nested =
+              a.r.left <= b.r.left &&
+              a.r.right >= b.r.right &&
+              a.r.top <= b.r.top &&
+              a.r.bottom >= b.r.bottom;
+            const nestedB =
+              b.r.left <= a.r.left &&
+              b.r.right >= a.r.right &&
+              b.r.top <= a.r.top &&
+              b.r.bottom >= a.r.bottom;
+            if (x > 1 && y > 1 && !nested && !nestedB) {
+              hits.push(`${a.name} × ${b.name}`);
+            }
+          }
+        }
+        return hits;
+      });
+      expect(overlaps, "overlapping host controls").toEqual([]);
+    });
+  }
+});
+
 /* ------------------------------------------------------------------------ */
 /* Style safety: the plug must not change how any host element looks.       */
 /* ------------------------------------------------------------------------ */

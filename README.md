@@ -1,6 +1,6 @@
 # care_auth_fe
 
-Frontend plug for single sign-on in **CARE 3.1** through any OpenID Connect provider. It works with stock care_fe, on both the `3.1/base` release branch and `develop`. It needs no care_fe code change and **no care_fe build setting**.
+Frontend plug for single sign-on in **CARE 3.1** (care_fe `develop`) through any OpenID Connect provider. It works with stock care_fe. It needs no care_fe code change and **no care_fe build setting**.
 
 Requires the backend plug [`care_auth`](https://github.com/jesbinjoseph/care_auth), which holds the provider configuration.
 
@@ -32,9 +32,11 @@ Works next to [`care_passkeys_fe`](https://github.com/jesbinjoseph/care_passkeys
 - **Finishing sign-in:** `src/lib/session.ts` does what core's `signIn` does: it clears per-user caches, removes other users' questionnaire drafts, stores the tokens (or hands off to `/2fa`), and reloads to the same-origin `?redirect=`.
 - **Translations ship in the bundle,** so they work even when the plug is hosted under a path on the host's origin (care_fe loads plugin locales from the origin only).
 
-## Known issue: short windows on care_fe `develop`
+## The one host style it sets
 
-care_fe `develop`'s new login layout gives its content column a minimum height (`md:min-h-155`) but lets it shrink. When the card grows past that (passkey and/or SSO buttons), the column overflows onto the footer instead of scrolling. On some window heights, e.g. 1280×768 with both plugs, the "Third Party Software Licenses" footer then covers the lowest button. Stock care_fe at the same heights is fine, and care_fe `3.1/base` isn't affected at any size. See `decisions.md` D24 in the tracking docs for the options.
+care_fe `develop`'s login layout gives its content column a minimum height (`md:min-h-155`) but lets it shrink as a flex item of `<main>`. A taller card then overflows onto the footer instead of scrolling, and the "Third Party Software Licenses" link ends up over the buttons below the form, blocking clicks at sizes like 1280×768.
+
+So, while its buttons are on the page, the plug sets `flex-shrink: 0` on that one column, the direct child of `<main>` that contains the form. While the content fits, nothing changes; when it doesn't, `<main>` scrolls as intended. The previous inline value is put back when the buttons leave the page, and with no providers configured the plug doesn't touch it. The e2e suite checks at 1280×720, 1280×768, 1366×768, 1280×800, 1440×900 and 390×844 that the button receives clicks and no host controls overlap. The same check fails without the fix.
 
 ## Develop
 
@@ -64,4 +66,5 @@ The tests cover:
 - buttons following the staff form only;
 - coexistence with the passkey plug;
 - a failed provider list leaving the page stock;
+- buttons clickable with no overlapping host controls at common laptop and phone sizes;
 - host styling unchanged.
