@@ -1,0 +1,412 @@
+/*
+ * care_auth_fe styles.
+ *
+ * Every rule is scoped under `.care-auth-fe`, so nothing here can reach
+ * host elements. No Tailwind output, no `:root` variables, no resets.
+ * Colours, radius and font come from care_fe's theme tokens (careui.css), so
+ * light/dark, colour-vision and high-contrast themes apply automatically; the
+ * fallbacks only matter outside CARE.
+ */
+
+.care-auth-fe {
+  --cau-bg: var(--background, #fff);
+  --cau-fg: var(--foreground, #0a0a0a);
+  --cau-muted: var(--muted, #f5f5f5);
+  --cau-muted-fg: var(--muted-foreground, #404040);
+  --cau-border: var(--border, #e5e5e5);
+  --cau-strong-border: var(--stronger-border, var(--strong-border, #d4d4d4));
+  --cau-input: var(--input, #d4d4d4);
+  --cau-ring: var(--ring, #059669);
+  --cau-primary: var(--primary, #065f46);
+  --cau-primary-fg: var(--primary-foreground, #ecfdf5);
+  --cau-card: var(--card, #fff);
+  --cau-destructive: var(--destructive, #dc2626);
+  --cau-radius: var(--radius, 0.625rem);
+
+  color: var(--cau-fg);
+  font-family: inherit;
+}
+
+/* --- Login: divider + provider buttons under the staff sign-in form ------- */
+
+.care-auth-fe.cau-login {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 1rem;
+  width: 100%;
+}
+
+[data-care-auth-slot][data-gapped] > .care-auth-fe.cau-login {
+  margin-top: 0;
+}
+
+/* Right after care_passkeys_fe's button, which already has an "or" divider. */
+[data-care-passkeys-slot]:not(:empty)
+  + [data-care-auth-slot]
+  .care-auth-fe.cau-login
+  > .cau-divider {
+  display: none;
+}
+
+.care-auth-fe .cau-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--cau-muted-fg);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.care-auth-fe .cau-divider::before,
+.care-auth-fe .cau-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--cau-border);
+}
+
+/* --- Buttons (mirror care_fe's outline / primary / ghost variants) ------- */
+
+.care-auth-fe .cau-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  height: 3rem;
+  padding: 0 1.125rem;
+  border: 1px solid transparent;
+  border-radius: calc(var(--cau-radius) - 2px);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (min-width: 768px) {
+  .care-auth-fe .cau-btn {
+    height: 2.5rem;
+    padding: 0 0.875rem;
+  }
+}
+
+.care-auth-fe .cau-btn svg {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.care-auth-fe .cau-btn:focus-visible {
+  outline: 2px solid var(--cau-ring);
+  outline-offset: 2px;
+}
+
+.care-auth-fe .cau-btn:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.care-auth-fe .cau-btn--block {
+  width: 100%;
+}
+
+.care-auth-fe .cau-btn--outline {
+  border-color: var(--cau-strong-border);
+  background: var(--cau-bg);
+  box-shadow:
+    0 4px 6px -1px rgb(0 0 0 / 0.1),
+    0 2px 4px -2px rgb(0 0 0 / 0.1);
+}
+
+.care-auth-fe .cau-btn--outline:hover {
+  background: var(--cau-muted);
+}
+
+.care-auth-fe .cau-btn--primary {
+  border-color: color-mix(in oklab, var(--cau-primary) 90%, black);
+  background: var(--cau-primary);
+  color: var(--cau-primary-fg);
+  box-shadow: 0 4px 6px -1px
+    color-mix(in oklab, var(--cau-primary) 50%, transparent);
+}
+
+.care-auth-fe .cau-btn--primary:hover {
+  background: color-mix(in oklab, var(--cau-primary) 90%, transparent);
+}
+
+.care-auth-fe .cau-btn--ghost:hover {
+  background: var(--cau-muted);
+}
+
+.care-auth-fe .cau-btn--danger {
+  border-color: color-mix(in oklab, var(--cau-destructive) 70%, transparent);
+  background: color-mix(in oklab, var(--cau-destructive) 10%, transparent);
+  color: var(--cau-destructive);
+}
+
+.care-auth-fe .cau-btn--danger:hover {
+  background: color-mix(in oklab, var(--cau-destructive) 20%, transparent);
+}
+
+.care-auth-fe .cau-btn--icon {
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+}
+
+.care-auth-fe .cau-btn--icon.cau-btn--danger-text {
+  color: var(--cau-destructive);
+}
+
+.care-auth-fe .cau-spinner {
+  animation: care-auth-fe-spin 1s linear infinite;
+}
+
+@keyframes care-auth-fe-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* --- Form controls -------------------------------------------------------- */
+
+.care-auth-fe .cau-field {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.care-auth-fe .cau-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.care-auth-fe .cau-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 2.5rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--cau-input);
+  border-radius: calc(var(--cau-radius) - 2px);
+  background: var(--cau-bg);
+  color: var(--cau-fg);
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+.care-auth-fe .cau-input:focus-visible {
+  outline: 2px solid var(--cau-ring);
+  outline-offset: 0;
+}
+
+/* --- Profile section (mirrors care_fe's UserProfileSection) -------------- */
+
+.care-auth-fe.cau-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.care-auth-fe .cau-section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.care-auth-fe .cau-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.care-auth-fe .cau-title svg {
+  width: 1rem;
+  height: 1rem;
+  color: var(--cau-muted-fg);
+}
+
+.care-auth-fe .cau-muted {
+  margin: 0.25rem 0 0;
+  color: var(--cau-muted-fg);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.care-auth-fe .cau-separator {
+  height: 1px;
+  border: 0;
+  margin: 0;
+  background: var(--cau-border);
+}
+
+.care-auth-fe .cau-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.care-auth-fe .cau-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--cau-border);
+}
+
+.care-auth-fe .cau-row:first-child {
+  padding-top: 0;
+}
+
+.care-auth-fe .cau-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.care-auth-fe .cau-row-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+  color: var(--cau-muted-fg);
+}
+
+.care-auth-fe .cau-row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.care-auth-fe .cau-row-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.care-auth-fe .cau-row-meta {
+  margin: 0.25rem 0 0;
+  color: var(--cau-muted-fg);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+.care-auth-fe .cau-row-actions {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.care-auth-fe .cau-inline-form {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.care-auth-fe .cau-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.0625rem 0.5rem;
+  border: 1px solid color-mix(in oklab, var(--cau-primary) 35%, transparent);
+  border-radius: calc(var(--cau-radius) - 4px);
+  background: color-mix(in oklab, var(--cau-primary) 10%, transparent);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.care-auth-fe .cau-empty,
+.care-auth-fe .cau-note {
+  margin: 0;
+  color: var(--cau-muted-fg);
+  font-size: 0.875rem;
+}
+
+.care-auth-fe .cau-error {
+  margin: 0;
+  color: var(--cau-destructive);
+  font-size: 0.875rem;
+}
+
+.care-auth-fe .cau-section-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.care-auth-fe .cau-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+/* --- Dialog (portal elements carry the root class themselves) ------------ */
+
+.care-auth-fe.cau-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgb(0 0 0 / 0.5);
+}
+
+.care-auth-fe.cau-dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 50;
+  box-sizing: border-box;
+  display: grid;
+  gap: 1rem;
+  width: calc(100% - 2rem);
+  max-width: 28rem;
+  padding: 1.5rem;
+  border: 1px solid var(--cau-border);
+  border-radius: var(--cau-radius);
+  background: var(--cau-card);
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+  transform: translate(-50%, -50%);
+}
+
+.care-auth-fe .cau-dialog-title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+}
+
+.care-auth-fe .cau-dialog-description {
+  margin: 0.375rem 0 0;
+  color: var(--cau-muted-fg);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.care-auth-fe .cau-dialog-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+}
+
+.care-auth-fe .cau-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

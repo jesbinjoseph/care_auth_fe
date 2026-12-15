@@ -1,0 +1,55 @@
+{
+  "name": "care_auth_fe",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Single sign-on (OpenID Connect) for CARE 3.1: provider buttons on the login page and linked accounts on the profile.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jesbinjoseph/care_auth_fe.git"
+  },
+  "scripts": {
+    "build": "tsc -b && vite build",
+    "build:watch": "vite build --watch",
+    "preview": "vite preview",
+    "start": "vite build && vite preview",
+    "lint": "eslint ./src ./e2e",
+    "typecheck": "tsc -b",
+    "format": "prettier ./src ./e2e --write",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@radix-ui/react-dialog": "^1.3.3",
+    "@tanstack/react-query": "^5.100.14",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.17.0",
+    "react-i18next": "^17.0.8",
+    "sonner": "^2.0.7"
+  },
+  "peerDependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@originjs/vite-plugin-federation": "^1.4.1",
+    "@playwright/test": "~1.61.1",
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^4.7.0",
+    "eslint": "^9.39.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^16.1.0",
+    "prettier": "^3.5.3",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vite": "^6.4.6"
+  },
+  "engines": {
+    "node": ">=22.9.0"
+  }
+}
